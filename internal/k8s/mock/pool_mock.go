@@ -14,6 +14,7 @@ import (
 
 	list_mapping "github.com/strowk/mcp-k8s-go/internal/k8s/list_mapping"
 	gomock "go.uber.org/mock/gomock"
+	meta "k8s.io/apimachinery/pkg/api/meta"
 	dynamic "k8s.io/client-go/dynamic"
 	informers "k8s.io/client-go/informers"
 	kubernetes "k8s.io/client-go/kubernetes"
@@ -100,4 +101,19 @@ func (m *MockClientPool) GetListMapping(k8sCtx, kind, group, version string) lis
 func (mr *MockClientPoolMockRecorder) GetListMapping(k8sCtx, kind, group, version any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetListMapping", reflect.TypeOf((*MockClientPool)(nil).GetListMapping), k8sCtx, kind, group, version)
+}
+
+// ResolveRESTMapping mocks base method.
+func (m *MockClientPool) ResolveRESTMapping(k8sCtx, kind, group, version string) (*meta.RESTMapping, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ResolveRESTMapping", k8sCtx, kind, group, version)
+	ret0, _ := ret[0].(*meta.RESTMapping)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ResolveRESTMapping indicates an expected call of ResolveRESTMapping.
+func (mr *MockClientPoolMockRecorder) ResolveRESTMapping(k8sCtx, kind, group, version any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResolveRESTMapping", reflect.TypeOf((*MockClientPool)(nil).ResolveRESTMapping), k8sCtx, kind, group, version)
 }
