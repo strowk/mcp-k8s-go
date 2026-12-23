@@ -83,3 +83,37 @@ func TestGetResourceMasksSecretsRegardlessOfSpelling(t *testing.T) {
 		})
 	}
 }
+
+// renderConfigMap returns the get-k8s-resource output for a ConfigMap rendered with goTemplate.
+func renderConfigMap(t *testing.T, data map[string]any, goTemplate string) string {
+	t.Helper()
+	informer := cache.NewSharedIndexInformer(&cache.ListWatch{}, &unstructured.Unstructured{}, 0, cache.Indexers{})
+	require.NoError(t, informer.GetIndexer().Add(&unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": "v1",
+		"kind":       "ConfigMap",
+		"metadata":   map[string]any{"name": "c1", "namespace": "default"},
+		"data":       data,
+	}}))
+
+	ctrl := gomock.NewController(t)
+	poolMock := mock_k8s.NewMockClientPool(ctrl)
+	poolMock.EXPECT().GetInformer("ctx", "ConfigMap", "", "").Return(&fakeGenericInformer{informer: informer}, nil)
+
+	resp := NewGetResourceTool(poolMock).Callback(context.Background(), map[string]any{
+		"context":     "ctx",
+		"namespace":   "default",
+		"kind":        "ConfigMap",
+		"name":        "c1",
+		"go_template": goTemplate,
+	})
+
+	require.NotNil(t, resp.IsError)
+	require.False(t, *resp.IsError)
+	require.Len(t, resp.Content, 1)
+	return resp.Content[0].(mcp.TextContent).Text
+}
+
+func TestGetResourceGoTemplateOutputIsNotHTMLEscaped(t *testing.T) {
+	const run = `a && b > "out" <x> 'y' +1`
+	assert.Equal(t, run, renderConfigMap(t, map[string]any{"run": run}, "{{.data.run}}"))
+}
