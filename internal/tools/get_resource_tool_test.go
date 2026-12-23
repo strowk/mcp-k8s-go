@@ -117,3 +117,10 @@ func TestGetResourceGoTemplateOutputIsNotHTMLEscaped(t *testing.T) {
 	const run = `a && b > "out" <x> 'y' +1`
 	assert.Equal(t, run, renderConfigMap(t, map[string]any{"run": run}, "{{.data.run}}"))
 }
+
+func TestGetResourceGoTemplateMissingValue(t *testing.T) {
+	data := map[string]any{"run": "x"}
+	// same as the default of kubectl -o go-template
+	assert.Equal(t, "[<no value>]", renderConfigMap(t, data, "[{{.data.missing}}]"))
+	assert.Equal(t, "[]", renderConfigMap(t, data, "[{{with .data.missing}}{{.}}{{end}}]"))
+}
