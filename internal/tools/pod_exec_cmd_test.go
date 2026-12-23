@@ -112,3 +112,19 @@ func TestPodExecKeepsOutputOnNonZeroExit(t *testing.T) {
 		`{"stdout":"out","stderr":"err"}`,
 	}, texts(resp))
 }
+
+func TestPodExecSuccess(t *testing.T) {
+	resp := podExec(t, metav1.Status{Status: metav1.StatusSuccess})
+
+	require.NotNil(t, resp.IsError)
+	assert.False(t, *resp.IsError)
+	assert.Equal(t, []string{`{"stdout":"out","stderr":"err"}`}, texts(resp))
+}
+
+func TestPodExecFailureWithoutExitCode(t *testing.T) {
+	resp := podExec(t, metav1.Status{Status: metav1.StatusFailure, Message: "container not found"})
+
+	require.NotNil(t, resp.IsError)
+	assert.True(t, *resp.IsError)
+	assert.Equal(t, []string{"command execute failed: container not found"}, texts(resp))
+}
