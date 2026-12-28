@@ -3,6 +3,7 @@ package tools
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/remotecommand"
+	"k8s.io/client-go/util/exec"
 )
 
 const timeout = 5 * time.Second
@@ -69,7 +71,16 @@ func NewPodExecCommandTool(pool k8s.ClientPool) fxctx.Tool {
 			}
 			execResult, err := cmdExecuter(pool, config, k8sPodName, k8sNamespace, execCommand, k8sContext, stdin, ctx)
 			if err != nil {
-				return errResponse(fmt.Errorf("command execute failed: %w", err))
+				resp := errResponse(fmt.Errorf("command execute failed: %w", err))
+				var exitErr exec.CodeExitError
+				if errors.As(err, &exitErr) {
+					output, err := NewJsonContent(execResult)
+					if err != nil {
+						return errResponse(err)
+					}
+					resp.Content = append(resp.Content, output)
+				}
+				return resp
 			}
 
 			var content mcp.TextContent
@@ -150,9 +161,13 @@ func cmdExecuter(
 		if err == context.DeadlineExceeded {
 			return execResult, fmt.Errorf("command timed out after %s", timeout)
 		}
-		return execResult, err
+		// an exit status arrives only after both streams have been copied
+		var exitErr exec.CodeExitError
+		if !errors.As(err, &exitErr) {
+			return execResult, err
+		}
 	}
 	execResult.Stdout = stdout.String()
 	execResult.Stderr = stderr.String()
-	return execResult, nil
+	return execResult, err
 }
