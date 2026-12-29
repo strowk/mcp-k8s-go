@@ -1,5 +1,5 @@
-# this suite runs after get and list deployment tests (files are read in alphabetical order),
-# which expect deployment to have 0 replicas, so it scales deployment back to 0 at the end
+# get and list deployment tests expect this deployment to have 0 replicas, and the order
+# in which test files run is not guaranteed, so scale it back to 0 at the end
 case: Scale k8s deployment
 in:
   {
