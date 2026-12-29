@@ -36,6 +36,9 @@ type ClientPool interface {
 		version string,
 	) (informers.GenericInformer, error)
 	GetListMapping(k8sCtx, kind, group, version string) list_mapping.ListMapping
+	// ResolveRESTMapping resolves given kind and optional group and version
+	// to the REST mapping of the matching resource known to the server.
+	ResolveRESTMapping(k8sCtx, kind, group, version string) (*meta.RESTMapping, error)
 }
 
 type resolvedResource struct {
@@ -120,6 +123,19 @@ func (p *pool) GetInformer(
 	p.keyToResource[key] = res
 	p.gvkToResource[*res.gvk] = res
 	return res.informer, nil
+}
+
+func (p *pool) ResolveRESTMapping(
+	k8sCtx string,
+	kind string,
+	group string,
+	version string,
+) (*meta.RESTMapping, error) {
+	res, err := p.resolve(k8sCtx, kind, group, version)
+	if err != nil {
+		return nil, err
+	}
+	return res.mapping, nil
 }
 
 func (p *pool) resolve(

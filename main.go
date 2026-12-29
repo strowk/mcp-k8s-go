@@ -174,6 +174,9 @@ func getApp() *app.Builder {
 		return app
 	}
 
-	app = app.WithTool(tools.NewApplyK8sResourceTool).WithTool(tools.NewPodExecCommandTool)
+	app = app.
+		WithTool(tools.NewApplyK8sResourceTool).
+		WithTool(tools.NewPodExecCommandTool).
+		WithTool(tools.NewScaleK8sResourceTool)
 	return app
 }

@@ -250,6 +250,53 @@ out:
                     },
                 },
             },
+            {
+              "name": "scale-k8s-resource",
+              "description": "Set the number of replicas of any Kubernetes resource supporting scale subresource, like deployment or statefulset",
+              "inputSchema":
+                {
+                  "type": "object",
+                  "properties":
+                    {
+                      "context":
+                        {
+                          "type": "string",
+                          "description": "Name of the Kubernetes context to use, defaults to current context",
+                        },
+                      "namespace":
+                        {
+                          "type": "string",
+                          "description": "Namespace of the resource to scale, defaults to namespace of the context",
+                        },
+                      "group":
+                        {
+                          "type": "string",
+                          "description": "API Group of the resource to scale",
+                        },
+                      "version":
+                        {
+                          "type": "string",
+                          "description": "API Version of the resource to scale",
+                        },
+                      "kind":
+                        {
+                          "type": "string",
+                          "description": "Kind of resource to scale, for example deployment or statefulset",
+                        },
+                      "name":
+                        {
+                          "type": "string",
+                          "description": "Name of the resource to scale",
+                        },
+                      "replicas":
+                        {
+                          "type": "number",
+                          "description": "Desired number of replicas",
+                        },
+                    },
+                  "required": ["kind", "name", "replicas"],
+                },
+            },
           ],
       },
   }

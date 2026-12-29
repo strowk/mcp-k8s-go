@@ -36,6 +36,7 @@ MCP 💬 prompt 🗂️ resource 🤖 tool
 - 🤖 Get Kubernetes events
 - 🤖 Get Kubernetes pod logs
 - 🤖 Run command in Kubernetes pod
+- 🤖 Scale Kubernetes resources like deployments or statefulsets
 
 ## Tested Kubernetes Versions
 
